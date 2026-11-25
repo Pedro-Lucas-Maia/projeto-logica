@@ -10,5 +10,10 @@ public interface ValidationMessage {
     /**
      * @return mensagem de validação armazenda.
      */
+    /*@
+      @ public normal_behavior
+      @   ensures \result != null;
+      @*/
+    //@ pure
     String getMessage();
 }
