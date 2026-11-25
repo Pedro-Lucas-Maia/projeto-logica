@@ -20,7 +20,13 @@ public interface Formatter {
      *             caso argumento seja nulo ou não represente propriamente um
      *             valor sem formato.
      */
-    public abstract String format(String value) throws IllegalArgumentException;
+    /*@
+      @ public behavior
+      @   requires value != null;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    public abstract String format(/*@ nullable @*/ String value) throws IllegalArgumentException;
 
     /**
      * <p>
@@ -34,7 +40,13 @@ public interface Formatter {
      *             caso argumento seja nulo ou não represente propriamente um
      *             valor formatado.
      */
-    public abstract String unformat(String value) throws IllegalArgumentException;
+    /*@
+      @ public behavior
+      @   requires value != null;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    public abstract String unformat(/*@ nullable @*/ String value) throws IllegalArgumentException;
 
 	/**
 	 * <p>
@@ -45,6 +57,11 @@ public interface Formatter {
 	 *            cadeia a ser verificada
 	 * @return true, se estiver de acordo com o formato
 	 */
+	/*@
+	  @ public behavior
+	  @   requires value != null;
+	  @   signals_only RuntimeException;
+	  @*/
 	public abstract boolean isFormatted(String value);
 
 	/**
@@ -56,5 +73,10 @@ public interface Formatter {
 	 *            cadeia a ser verificada
 	 * @return true, se este formatador pode formatar a cadeia dada.
 	 */
+	/*@
+	  @ public behavior
+	  @   requires value != null;
+	  @   signals_only RuntimeException;
+	  @*/
 	public abstract boolean canBeFormatted(String value);
 }
