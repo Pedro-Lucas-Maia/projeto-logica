@@ -1,12 +1,6 @@
 package br.com.caelum.stella;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Uma fluent interface para o cálculo de dígitos, que é usado em diversos boletos e 
@@ -36,12 +30,20 @@ import java.util.Map;
 public class DigitoPara {
 
 	private static final int ZERO_ASCII = 48;
-	private LinkedList<Integer> numero;
-	private List<Integer> multiplicadores = new ArrayList<Integer>();
-	private boolean complementar;
-	private int modulo;
-	private boolean somarIndividual;
-	private Map<Integer,String> substituicoes;
+	private /*@ spec_public @*/ LinkedList<Integer> numero;
+	private /*@ spec_public @*/ List<Integer> multiplicadores = new ArrayList<Integer>();
+	private /*@ spec_public @*/ boolean complementar;
+	private /*@ spec_public @*/ int modulo;
+	private /*@ spec_public @*/ boolean somarIndividual;
+	private /*@ spec_public @*/ Map<Integer,String> substituicoes;
+
+	//@ public invariant this.numero != null;
+	//@ public invariant this.multiplicadores != null;
+	//@ public invariant this.multiplicadores.size() > 0;
+	//@ public invariant !this.multiplicadores.isEmpty();
+	//@ public invariant this.numero != this.multiplicadores;
+	//@ public invariant this.substituicoes != null;
+	//@ public invariant this.modulo > 0;
 
 	/**
 	 * Cria o objeto a ser preenchido com interface fluente e armazena o trecho numérico
@@ -50,16 +52,39 @@ public class DigitoPara {
 	 * 
 	 * @param trecho Refere-se à linha numérica sobre a qual o dígito deve ser calculado
 	 */
+	/*@
+	  @ public normal_behavior
+	  @ 	requires trecho != null;
+	  @ 	ensures this.modulo == 11;
+	  @ 	ensures !this.complementar;
+	  @ 	ensures !this.somarIndividual;
+	  @ 	ensures !this.multiplicadores.isEmpty();
+	  @*/
 	public DigitoPara(String trecho) {
-		comMultiplicadoresDeAte(2, 9);
-		mod(11);
-		substituicoes = new HashMap<Integer, String>();
+		this.multiplicadores = new ArrayList<Integer>();
+		/*@
+		  @ loop_invariant 2 <= i;
+		  @ loop_invariant i <= 10;
+		  @ loop_invariant this.multiplicadores.size() == i - 2;
+		  @ loop_assignable i, this.multiplicadores.values;
+		  @ decreases 10 - i;
+		  @*/
+		for (int i = 2; i <= 9; i++) {
+			this.multiplicadores.add(i);
+		}
+		this.modulo = 11;
+		this.substituicoes = new HashMap<Integer, String>();
 		this.numero = new LinkedList<Integer>();
 		char[] digitos = trecho.toCharArray();
-		for (char digito : digitos) {
-			this.numero.add(((int) digito) - ZERO_ASCII);
+		/*@
+		  @ loop_invariant -1 <= i;
+		  @ loop_invariant i < digitos.length;
+		  @ loop_assignable i, this.numero.values;
+		  @ decreases i + 1;
+		  @*/
+		for (int i = digitos.length - 1; i >= 0; i--) {
+			this.numero.add(((int) digitos[i]) - ZERO_ASCII);
 		}
-		Collections.reverse(numero);
 	}
 
 	/**
@@ -72,8 +97,25 @@ public class DigitoPara {
 	 * @param fim Último número do intervalo sequencial de multiplicadores
 	 * @return this
 	 */
+	/*@
+	  @ public normal_behavior
+	  @ 	requires 0 <= inicio;
+	  @ 	requires inicio <= fim;
+	  @ 	requires fim < Integer.MAX_VALUE;
+	  @ 	assignable this.multiplicadores;
+	  @ 	ensures !this.multiplicadores.isEmpty();
+	  @ 	ensures this.multiplicadores.size() == fim - inicio + 1;
+	  @ 	ensures \result == this;
+	  @*/
 	public DigitoPara comMultiplicadoresDeAte(int inicio, int fim) {
-		this.multiplicadores.clear();
+		this.multiplicadores = new ArrayList<Integer>();
+		/*@
+		  @ loop_invariant inicio <= i;
+		  @ loop_invariant i <= fim + 1;
+		  @ loop_invariant this.multiplicadores.size() == i - inicio;
+		  @ loop_assignable i, this.multiplicadores.values;
+		  @ decreases fim - i + 1;
+		  @*/
 		for (int i = inicio; i <= fim; i++) {
 			multiplicadores.add(i);
 		}
@@ -88,6 +130,14 @@ public class DigitoPara {
 	 * @param multiplicadoresEmOrdem Sequência de inteiros com os multiplicadores em ordem
 	 * @return this
 	 */
+	/*@
+	  @ public normal_behavior
+	  @ 	requires multiplicadoresEmOrdem != null;
+	  @ 	requires multiplicadoresEmOrdem.length > 0;
+	  @ 	assignable this.multiplicadores;
+	  @ 	ensures !this.multiplicadores.isEmpty();
+	  @ 	ensures \result == this;
+	  @*/
 	public DigitoPara comMultiplicadores(Integer... multiplicadoresEmOrdem) {
 		this.multiplicadores = Arrays.asList(multiplicadoresEmOrdem);
 		return this;
@@ -101,12 +151,31 @@ public class DigitoPara {
 	 * 
 	 * @return this
 	 */
+	/*@
+	  @ public normal_behavior
+	  @ 	assignable this.complementar;
+	  @ 	ensures this.complementar == true;
+	  @ 	ensures \result == this;
+	  @*/
 	public DigitoPara complementarAoModulo() {
 		this.complementar = true;
 		return this;
 	}
 
+	/*@
+	  @ public normal_behavior
+	  @ 	requires substituto != null;
+	  @ 	requires i != null;
+	  @ 	assignable this.substituicoes.objectState;
+	  @ 	ensures \result == this;
+	  @*/
 	public DigitoPara trocandoPorSeEncontrar(String substituto, Integer... i) {
+		/*@
+		  @ loop_invariant 0 <= \count;
+		  @ loop_invariant \count <= i.length;
+		  @ loop_assignable this.substituicoes.objectState;
+		  @ decreases i.length - \count;
+		  @*/
 		for (Integer integer : i) {
 			substituicoes.put(integer, substituto);
 		}
@@ -119,6 +188,13 @@ public class DigitoPara {
 	 * 
 	 * @return this
 	 */
+	/*@
+	  @ public normal_behavior
+	  @ 	requires modulo > 0;
+	  @ 	assignable this.modulo;
+	  @		ensures this.modulo == modulo;
+	  @ 	ensures \result == this;
+	  @*/
 	public DigitoPara mod(int modulo) {
 		this.modulo = modulo;
 		return this;
@@ -132,6 +208,12 @@ public class DigitoPara {
 	 * 
 	 * @return this
 	 */
+	/*@
+	  @ public normal_behavior
+	  @ 	assignable this.somarIndividual;
+	  @ 	ensures this.somarIndividual == true;
+	  @		ensures \result == this;
+	  @*/
 	public DigitoPara somandoIndividualmente(){
 		this.somarIndividual = true;
 		return this;
@@ -143,10 +225,26 @@ public class DigitoPara {
 	 * 
 	 * @return String o dígito vindo do módulo com o número passado e configurações extra.
 	 */
+	/*@
+	  @ public behavior
+	  @ 	ensures \result != null;
+	  @ 	signals_only RuntimeException;
+	  @*/
+	//@ pure
+	//@ code_java_math
 	public String calcula() {
 		int soma = 0;
 		int multiplicadorDaVez = 0;
-		for (int algarismo : numero) {
+		int tamanho = numero.size();
+		/*@
+		  @ loop_invariant 0 <= i;
+		  @ loop_invariant 0 <= multiplicadorDaVez;
+		  @ loop_invariant multiplicadorDaVez < this.multiplicadores.size();
+		  @ loop_assignable i, soma, multiplicadorDaVez;
+		  @ decreases tamanho - i;
+		  @*/
+		for (int i = 0; i < tamanho; i++) {
+			int algarismo = numero.get(i);
 			int multiplicador = multiplicadores.get(multiplicadorDaVez);
 			int total = algarismo * multiplicador;
 			soma += somarIndividual ? somaDigitos(total) : total;
@@ -155,9 +253,10 @@ public class DigitoPara {
 		int resultado = soma % modulo;
 		if (complementar)
 			resultado = modulo - resultado;
-		
-		if (substituicoes.containsKey(resultado)) {
-			return substituicoes.get(resultado);
+
+		/*@ nullable @*/ String substituto = substituicoes.get(resultado);
+		if (substituto != null) {
+			return substituto;
 		}
 		return String.valueOf(resultado);
 	}
@@ -171,6 +270,11 @@ public class DigitoPara {
 	 * @param total
 	 * @return
 	 */
+	/*@
+	  @ private normal_behavior
+	  @ 	ensures \result == (total / 10) + (total % 10);
+	  @*/
+	//@pure
 	private int somaDigitos(int total) {
 		return (total / 10) + (total % 10);
 	}
@@ -182,6 +286,16 @@ public class DigitoPara {
 	 * @param multiplicadorDaVez Essa é a posição do último multiplicador usado.
 	 * @return próximo multiplicador
 	 */
+	/*@
+	  @ private normal_behavior
+	  @ 	requires 0 <= multiplicadorDaVez;
+	  @ 	requires multiplicadorDaVez < this.multiplicadores.size();
+	  @ 	ensures 0 <= \result;
+	  @ 	ensures \result < this.multiplicadores.size();
+	  @ 	ensures (multiplicadorDaVez + 1 == this.multiplicadores.size()) ==> \result == 0;
+	  @ 	ensures (multiplicadorDaVez + 1 < this.multiplicadores.size()) ==> \result == multiplicadorDaVez + 1;
+	  @*/
+	//@pure
 	private int proximoMultiplicador(int multiplicadorDaVez) {
 		multiplicadorDaVez++;
 		if (multiplicadorDaVez == multiplicadores.size())
@@ -195,8 +309,16 @@ public class DigitoPara {
 	 * @param digito É o dígito a ser adicionado.
 	 * @return this
 	 */
+	/*@
+	  @ public behavior
+	  @ 	requires digito != null;
+	  @ 	requires Integer.parseable(digito, 10);
+	  @ 	assignable this.numero.objectState;
+	  @ 	ensures \result == this;
+	  @ 	signals_only RuntimeException;
+	  @*/
 	public DigitoPara addDigito(String digito) {
-		this.numero.addFirst(Integer.valueOf(digito));
+		this.numero.add(0, Integer.valueOf(digito));
 		return this;
 	}
 }
