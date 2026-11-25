@@ -3,13 +3,31 @@ package br.com.caelum.stella;
 import java.util.Random;
 
 public class DigitoGenerator {
-	private static final Random RANDOM = new Random();
+	private static final /*@ spec_public @*/ Random RANDOM = new Random();
 
+	//@ public static invariant RANDOM != null;
+
+	/*@
+	  @ public normal_behavior
+	  @   requires quantidade >= 0;
+	  @   assignable RANDOM.content;
+	  @   ensures \result != null;
+	  @   ensures \result.length() == quantidade;
+	  @   ensures (\forall int k; 0 <= k && k < \result.length();
+	  @             '1' <= \result.charAt(k) && \result.charAt(k) <= '9');
+	  @*/
 	public String generate(int quantidade) {
-		final StringBuilder digitos = new StringBuilder();
+		final char[] digitos = new char[quantidade];
+		/*@
+		  @ loop_invariant 0 <= i <= quantidade;
+		  @ loop_invariant (\forall int k; 0 <= k < i;
+		  @                   '1' <= digitos[k] <= '9');
+		  @ loop_assignable i, RANDOM.content, digitos[*];
+		  @ decreases quantidade - i;
+		  @*/
 		for (int i = 0; i < quantidade; i++) {
-			digitos.append(RANDOM.nextInt(9) + 1);
+			digitos[i] = (char) ('1' + RANDOM.nextInt(9));
 		}
-		return digitos.toString();
+		return new String(digitos);
 	}
 }
