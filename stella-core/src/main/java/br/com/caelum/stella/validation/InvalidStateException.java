@@ -25,6 +25,7 @@ public class InvalidStateException extends RuntimeException {
       @   assignable \nothing;
       @   ensures this.validationMessages != null;
       @   ensures this.validationMessages.size() == 1;
+      @   ensures !this.validationMessages.isEmpty();
       @   signals_only RuntimeException;
       @*/
     public InvalidStateException(final ValidationMessage validationMessage) {
