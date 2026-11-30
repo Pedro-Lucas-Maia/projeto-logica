@@ -20,5 +20,12 @@ public interface MessageProducer {
      *            valor inválido ao qual se procura a mensagem associada.
      * @return mensagem de validação associada ao erro.
      */
+    /*@
+      @ public behavior
+      @   requires invalidValue != null;
+      @   assignable this.objectState;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
     ValidationMessage getMessage(InvalidValue invalidValue);
 }
