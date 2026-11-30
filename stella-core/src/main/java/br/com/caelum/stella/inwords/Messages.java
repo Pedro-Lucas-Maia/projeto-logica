@@ -11,12 +11,16 @@ import java.util.ResourceBundle;
  * @author <a href="mailto:hprange@gmail.com">Henrique Prange</a>
  */
 final class Messages {
-	private static final String BUNDLE_NAME = "br.com.caelum.stella.inwords.messages";
+	private static final /*@ spec_public non_null @*/ String BUNDLE_NAME = "br.com.caelum.stella.inwords.messages";
 
-	static final Locale LOCALE_PT_BR = new Locale("pt", "BR");
+	static final /*@ spec_public non_null @*/ Locale LOCALE_PT_BR = new Locale("pt", "BR");
 
-	private static final Map<String, ResourceBundle> RESOURCE_BUNDLES;
+	private static final /*@ spec_public non_null @*/ Map<String, ResourceBundle> RESOURCE_BUNDLES;
 
+	/*@
+	  @ ensures RESOURCE_BUNDLES != null;
+	  @ static_initializer
+	  @*/
 	static {
 		HashMap<String, ResourceBundle> resourcesByLocale = new HashMap<String, ResourceBundle>(2);
 
@@ -26,20 +30,40 @@ final class Messages {
 		RESOURCE_BUNDLES = Collections.unmodifiableMap(resourcesByLocale);
 	}
 
+	/*@
+	  @ private normal_behavior
+	  @   assignable \nothing;
+	  @*/
+	//@ pure
 	private Messages() {
 	}
 
+	/*@
+	  @ behavior
+	  @   requires key != null;
+	  @   ensures \result != null;
+	  @   signals_only RuntimeException;
+	  @*/
 	static String getString(String key) {
 		return RESOURCE_BUNDLES.get(LOCALE_PT_BR.getLanguage()).getString(key);
 	}
 
+	/*@
+	  @ behavior
+	  @   requires key != null;
+	  @   requires locale != null;
+	  @   ensures \result != null;
+	  @   signals_only RuntimeException;
+	  @*/
 	static String getString(String key, Locale locale) {
-		ResourceBundle resourceBundle = RESOURCE_BUNDLES.get(locale.getLanguage());
+		/*@ nullable @*/ ResourceBundle resourceBundle = RESOURCE_BUNDLES.get(locale.getLanguage());
 
 		if (resourceBundle == null) {
 			throw new UnsupportedOperationException("Não é possivel converter números para o idioma " + locale.getDisplayLanguage(LOCALE_PT_BR));
 		}
 
-		return resourceBundle.getString(key);
+		String value = resourceBundle.getString(key);
+		//@ assert Locale.getDefault() != null;
+		return value;
 	}
 }
