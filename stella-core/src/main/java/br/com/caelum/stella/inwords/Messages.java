@@ -63,6 +63,7 @@ final class Messages {
 		}
 
 		String value = resourceBundle.getString(key);
+		// Restaura a invariante estática de Locale após o assignable \everything de ResourceBundle.getString
 		//@ assert Locale.getDefault() != null;
 		return value;
 	}
