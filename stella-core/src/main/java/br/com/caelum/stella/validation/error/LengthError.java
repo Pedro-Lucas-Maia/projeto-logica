@@ -9,16 +9,32 @@ import br.com.caelum.stella.validation.InvalidValue;
  */
 public class LengthError implements InvalidValue {
 
-    private final int validLength;
+    private final /*@ spec_public @*/ int validLength;
+
+    //@ public invariant this.validLength >= 0;
+    //@ public represents theHashCode = \java_math(31 + this.validLength);
 
     /**
      * @param validLength
      *            tamanho esperado para considerar válida a cadeia.
      */
+    /*@
+      @ public normal_behavior
+      @   requires validLength >= 0;
+      @   ensures this.validLength == validLength;
+      @*/
+    //@ pure
     public LengthError(int validLength) {
         this.validLength = validLength;
     }
 
+    /*@
+      @ also
+      @ public normal_behavior
+      @   ensures \result == \java_math(31 + this.validLength);
+      @*/
+    //@ pure
+    //@ code_java_math
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -27,8 +43,19 @@ public class LengthError implements InvalidValue {
         return result;
     }
 
+    /*@
+      @ also
+      @ public normal_behavior
+      @   ensures obj == this ==> \result;
+      @   ensures obj == null ==> !\result;
+      @   ensures obj instanceof LengthError
+      @             ==> (\result ==> this.validLength == ((LengthError) obj).validLength);
+      @   ensures (obj != null && \typeof(this) == \typeof(obj))
+      @             ==> (\result <==> this.validLength == ((LengthError) obj).validLength);
+      @*/
+    //@ pure
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(/*@ nullable @*/ Object obj) {
         if (this == obj) {
             return true;
         }
@@ -48,10 +75,22 @@ public class LengthError implements InvalidValue {
     /**
      * @return tamanho esperado para considerar válida a cadeia.
      */
+    /*@
+      @ public normal_behavior
+      @   ensures \result == this.validLength;
+      @*/
+    //@ pure
     public int getValidLength() {
         return validLength;
     }
 
+    /*@
+      @ also
+      @ public normal_behavior
+      @   ensures \result != null;
+      @   ensures \result.equals("INVALID_LENGTH");
+      @*/
+    //@ spec_pure
     public String name() {
         return "INVALID_LENGTH";
     }
