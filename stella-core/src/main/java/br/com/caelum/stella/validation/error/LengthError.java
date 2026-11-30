@@ -12,7 +12,7 @@ public class LengthError implements InvalidValue {
     private final /*@ spec_public @*/ int validLength;
 
     //@ public invariant this.validLength >= 0;
-    //@ public represents theHashCode = \java_math(31 + this.validLength);
+    //-RAC@ public represents theHashCode = \java_math(31 + this.validLength);
 
     /**
      * @param validLength
@@ -47,7 +47,8 @@ public class LengthError implements InvalidValue {
       @ also
       @ public normal_behavior
       @   ensures obj == this ==> \result;
-      @   ensures obj == null ==> !\result;
+      @   ensures !(obj instanceof LengthError) ==> !\result;
+      @   ensures (obj != null && \erasure(\typeof(this)) != \erasure(\typeof(obj))) ==> !\result;
       @   ensures obj instanceof LengthError
       @             ==> (\result ==> this.validLength == ((LengthError) obj).validLength);
       @   ensures (obj != null && \typeof(this) == \typeof(obj))
