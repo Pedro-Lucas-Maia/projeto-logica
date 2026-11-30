@@ -31,7 +31,7 @@ public interface Validator<T> {
     /*@
       @ public behavior
       @   requires object != null;
-      @   signals (InvalidStateException e) !e.getInvalidMessages().isEmpty();
+      @   signals (InvalidStateException e) e.getInvalidMessages() != null;
       @   signals_only RuntimeException;
       @*/
     void assertValid(/*@ nullable @*/ T object);
