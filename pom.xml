@@ -176,7 +176,7 @@
             <printSummary>true</printSummary>
             <useFile>true</useFile>
             <skip>true</skip>
-            <argLine>-Duser.language=pt -Duser.country=BR</argLine>
+            <argLine>-Duser.language=pt -Duser.country=BR --add-opens=java.base/java.lang=ALL-UNNAMED</argLine>
             <systemProperties>
               <property>
                 <name>java.awt.headless</name>
