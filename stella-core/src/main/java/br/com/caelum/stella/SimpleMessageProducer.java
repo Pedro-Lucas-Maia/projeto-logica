@@ -31,6 +31,15 @@ public class SimpleMessageProducer implements MessageProducer {
     /**
      * @see MessageProducer#getMessage(InvalidValue)
      */
+    /*@
+      @ also
+      @ public behavior
+      @   requires error != null;
+      @   assignable \nothing;
+      @   ensures \result != null;
+      @   ensures \result instanceof SimpleValidationMessage;
+      @   signals_only RuntimeException;
+      @*/
     public ValidationMessage getMessage(InvalidValue error) {
         String simpleName = error.getClass().getSimpleName();
         String errorName = error.name();

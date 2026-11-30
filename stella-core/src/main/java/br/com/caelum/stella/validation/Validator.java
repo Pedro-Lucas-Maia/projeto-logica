@@ -28,23 +28,45 @@ public interface Validator<T> {
      * @throws InvalidStateException se o parametro não for válido,
      *         contendo a lista de ValidationMessage
      */
-    void assertValid(T object);
+    /*@
+      @ public behavior
+      @   requires object != null;
+      @   signals (InvalidStateException e) !e.getInvalidMessages().isEmpty();
+      @   signals_only RuntimeException;
+      @*/
+    void assertValid(/*@ nullable @*/ T object);
 
     /**
      * @param object Objeto a ser validado.
      * @return as mensagens de de validação relativas ao paremetro object
      */
-    List<ValidationMessage> invalidMessagesFor(T object);
+    /*@
+      @ public behavior
+      @   requires object != null;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    List<ValidationMessage> invalidMessagesFor(/*@ nullable @*/ T object);
 
     /**
      * @param object objeto que se deseja avaliar
      * @return <code>true</code> se o objeto é elegível para a validação por
      *         este validador, e <code>false</code> caso contrário
      */
-    boolean isEligible(T object);
+    /*@
+      @ public behavior
+      @   requires object != null;
+      @   signals_only RuntimeException;
+      @*/
+    boolean isEligible(/*@ nullable @*/ T object);
 
     /**
      * @return um objeto aleatório válido de acordo com as regras de validação deste validador
      */
+    /*@
+      @ public behavior
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
     T generateRandomValid();
 }
