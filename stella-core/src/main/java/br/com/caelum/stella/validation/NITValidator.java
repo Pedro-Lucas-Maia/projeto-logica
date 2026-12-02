@@ -27,8 +27,8 @@ import br.com.caelum.stella.validation.error.NITError;
  */
 public class NITValidator implements Validator<String> {
 
-    public static final Pattern FORMATED = Pattern.compile("(\\d{3})[.](\\d{5})[.](\\d{2})-(\\d{1})");
-    public static final Pattern UNFORMATED = Pattern.compile("(\\d{3})(\\d{5})(\\d{2})(\\d{1})");
+    public static final Pattern FORMATED = NITFormatter.FORMATED;
+    public static final Pattern UNFORMATED = NITFormatter.UNFORMATED;
 
     private boolean isFormatted = false;
     private MessageProducer messageProducer;

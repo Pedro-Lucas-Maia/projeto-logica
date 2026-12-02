@@ -79,8 +79,8 @@ import br.com.caelum.stella.validation.error.TituloEleitoralError;
  */
 public class TituloEleitoralValidator implements Validator<String> {
 
-    public static final Pattern FORMATED = Pattern.compile("(\\d{10})/(\\d{2})");
-    public static final Pattern UNFORMATED = Pattern.compile("(\\d{10})(\\d{2})");
+    public static final Pattern FORMATED = TituloEleitoralFormatter.FORMATED;
+    public static final Pattern UNFORMATED = TituloEleitoralFormatter.UNFORMATED;
     
     private static final List<Estado> estadosSubstitoresDigito = Arrays.asList(Estado.SP, Estado.MG);
     
