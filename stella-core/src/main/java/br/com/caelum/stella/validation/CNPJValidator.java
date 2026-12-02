@@ -19,10 +19,8 @@ import br.com.caelum.stella.validation.error.CNPJError;
  */
 public class CNPJValidator implements Validator<String> {
 
-    public static final Pattern FORMATTED = Pattern.compile(
-            "([0-9A-Z]{2})[.]([0-9A-Z]{3})[.]([0-9A-Z]{3})/([0-9A-Z]{4})-([0-9]{2})");
-    public static final Pattern UNFORMATTED = Pattern.compile(
-            "([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})([0-9]{2})");
+    public static final Pattern FORMATTED = CNPJFormatter.FORMATTED;
+    public static final Pattern UNFORMATTED = CNPJFormatter.UNFORMATTED;
 	
     private boolean isFormatted = false;
     private boolean isIgnoringRepeatedDigits;
