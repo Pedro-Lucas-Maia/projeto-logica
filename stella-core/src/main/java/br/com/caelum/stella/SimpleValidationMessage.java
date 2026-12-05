@@ -29,7 +29,7 @@ public class SimpleValidationMessage implements ValidationMessage {
       @ public normal_behavior
       @   ensures \result == this.message;
       @*/
-    //@ pure
+    //@ spec_pure
     public String getMessage() {
         return this.message;
     }

@@ -14,6 +14,6 @@ public interface ValidationMessage {
       @ public normal_behavior
       @   ensures \result != null;
       @*/
-    //@ pure
+    //@ spec_pure
     String getMessage();
 }
