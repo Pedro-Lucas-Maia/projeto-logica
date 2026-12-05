@@ -70,6 +70,15 @@ public class RejectAllValidator<T> implements Validator<T> {
       @   ensures \result.isEmpty();
       @ also
       @ public behavior
+      @   requires this.invalidValues.size() > 0;
+      @   requires (\forall \bigint k; 0 <= k && k < this.invalidValues.values.length;
+      @              this.invalidValues.values[k] != null);
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   ensures !\result.isEmpty();
+      @   signals_only RuntimeException;
+      @ also
+      @ public behavior
       @   assignable \everything;
       @   ensures \result != null;
       @   signals_only RuntimeException;
@@ -101,6 +110,15 @@ public class RejectAllValidator<T> implements Validator<T> {
       @ also
       @ private behavior
       @   requires invalidValues != null;
+      @   requires invalidValues.size() >= 0;
+      @   requires (\forall \bigint k; 0 <= k && k < invalidValues.values.length; invalidValues.values[k] != null);
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   ensures \old(invalidValues.isEmpty()) <==> \result.isEmpty();
+      @   signals_only RuntimeException;
+      @ also
+      @ private behavior
+      @   requires invalidValues != null;
       @   assignable \everything;
       @   ensures \result != null;
       @   signals_only RuntimeException;
@@ -117,6 +135,8 @@ public class RejectAllValidator<T> implements Validator<T> {
         /*@
           @ loop_invariant 0 <= i && i <= size;
           @ loop_invariant messages != null;
+          @ loop_invariant (i == 0) ==> (invalidValues.size() == size && messages.isEmpty());
+          @ loop_invariant (i > 0) ==> !messages.isEmpty();
           @ loop_assignable \everything;
           @ decreases size - i;
           @*/
