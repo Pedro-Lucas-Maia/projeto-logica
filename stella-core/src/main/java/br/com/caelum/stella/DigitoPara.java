@@ -316,9 +316,16 @@ public class DigitoPara {
 	  @ 	assignable this.numero.objectState;
 	  @ 	ensures \result == this;
 	  @ 	signals_only RuntimeException;
+	  @ also
+	  @ public exceptional_behavior
+	  @ 	requires digito != null;
+	  @ 	requires !Integer.parseable(digito, 10);
+	  @ 	assignable \nothing;
+	  @ 	signals_only NumberFormatException;
 	  @*/
 	public DigitoPara addDigito(String digito) {
-		this.numero.add(0, Integer.valueOf(digito));
+		Integer valor = Integer.valueOf(digito);
+		this.numero.add(0, valor);
 		return this;
 	}
 }
