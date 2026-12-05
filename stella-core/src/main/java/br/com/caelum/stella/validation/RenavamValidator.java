@@ -9,7 +9,6 @@ import br.com.caelum.stella.DigitoPara;
 import br.com.caelum.stella.MessageProducer;
 import br.com.caelum.stella.SimpleMessageProducer;
 import br.com.caelum.stella.ValidationMessage;
-import br.com.caelum.stella.format.CNPJFormatter;
 import br.com.caelum.stella.format.RenavamFormatter;
 import br.com.caelum.stella.validation.error.RenavamError;
 
@@ -29,19 +28,39 @@ import br.com.caelum.stella.validation.error.RenavamError;
  */
 public class RenavamValidator implements Validator<String> {
 
-	public static final Pattern FORMATED = Pattern.compile("(\\d{4})[.](\\d{6})-(\\d{1})");
-	public static final Pattern UNFORMATED = Pattern.compile("(\\d{4})(\\d{6})(\\d{1})");
+    public static final /*@ non_null @*/ Pattern FORMATED;
+    public static final /*@ non_null @*/ Pattern UNFORMATED;
 
-    private boolean isFormatted = false;
-    private MessageProducer messageProducer;
+    /*@
+      @ ensures FORMATED != null;
+      @ ensures UNFORMATED != null;
+      @ static_initializer
+      @*/
+    static {
+        FORMATED = Pattern.compile("(\\d{4})[.](\\d{6})-(\\d{1})");
+        UNFORMATED = Pattern.compile("(\\d{4})(\\d{6})(\\d{1})");
+    }
+
+    private final /*@ spec_public @*/ boolean isFormatted;
+    private final /*@ spec_public @*/ MessageProducer messageProducer;
+
+    //@ public invariant this.messageProducer != null;
 
     /**
      * Construtor padrão de validador do Renavam. Este considera, por padrão,
      * que as cadeias estão formatadas e utiliza um
      * {@linkplain SimpleMessageProducer} para geração de mensagens.
      */
+    /*@
+      @ public normal_behavior
+      @   assignable \nothing;
+      @   ensures !this.isFormatted;
+      @   ensures this.messageProducer != null;
+      @   ensures this.messageProducer instanceof SimpleMessageProducer;
+      @*/
+    //@ pure
     public RenavamValidator() {
-    	this.messageProducer = new SimpleMessageProducer();
+        this(new SimpleMessageProducer(), false);
     }
 
     /**
@@ -52,9 +71,16 @@ public class RenavamValidator implements Validator<String> {
      *            Informa se a cadeia de caracteres a ser validada está ou não
      *            formatada
      */
+    /*@
+      @ public normal_behavior
+      @   assignable \nothing;
+      @   ensures this.isFormatted == isFormatted;
+      @   ensures this.messageProducer != null;
+      @   ensures this.messageProducer instanceof SimpleMessageProducer;
+      @*/
+    //@ pure
     public RenavamValidator(boolean isFormatted) {
-        this.isFormatted = isFormatted;
-        this.messageProducer = new SimpleMessageProducer();
+        this(new SimpleMessageProducer(), isFormatted);
     }
 
     /**
@@ -68,19 +94,55 @@ public class RenavamValidator implements Validator<String> {
      *            Informa se a cadeia de caracteres a ser validada está ou não
      *            formatada
      */
+    /*@
+      @ public normal_behavior
+      @   requires messageProducer != null;
+      @   assignable \nothing;
+      @   ensures this.messageProducer == messageProducer;
+      @   ensures this.isFormatted == isFormatted;
+      @*/
+    //@ pure
     public RenavamValidator(MessageProducer messageProducer, boolean isFormatted) {
         this.isFormatted = isFormatted;
         this.messageProducer = messageProducer;
     }
 
-    public void assertValid(String renavam) {
+    /*@
+      @ also
+      @ public normal_behavior
+      @   requires renavam == null;
+      @   assignable \nothing;
+      @ also
+      @ public behavior
+      @   requires renavam != null;
+      @   assignable \everything;
+      @   signals (InvalidStateException e) e.getInvalidMessages() != null;
+      @   signals_only RuntimeException;
+      @*/
+    @Override
+    public void assertValid(/*@ nullable @*/ String renavam) {
         List<ValidationMessage> errors = getInvalidValues(renavam);
         if (!errors.isEmpty()) {
-			throw new InvalidStateException(errors);
-		}
+            throw new InvalidStateException(errors);
+        }
     }
 
-    public List<ValidationMessage> invalidMessagesFor(String renavam) {
+    /*@
+      @ also
+      @ public normal_behavior
+      @   requires renavam == null;
+      @   assignable \nothing;
+      @   ensures \result != null;
+      @   ensures \result.isEmpty();
+      @ also
+      @ public behavior
+      @   requires renavam != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    @Override
+    public List<ValidationMessage> invalidMessagesFor(/*@ nullable @*/ String renavam) {
         return getInvalidValues(renavam);
     }
 
@@ -94,52 +156,92 @@ public class RenavamValidator implements Validator<String> {
      * @return Uma lista de {@linkplain ValidationMessage} com os erros encontrados
      *         ou uma lista vazia, caso não haja nenhum erro.
      */
-    private List<ValidationMessage> getInvalidValues(String renavam) {
+    /*@
+      @ private normal_behavior
+      @   requires renavam == null;
+      @   assignable \nothing;
+      @   ensures \result != null;
+      @   ensures \result.isEmpty();
+      @ also
+      @ private behavior
+      @   requires renavam != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    private List<ValidationMessage> getInvalidValues(/*@ nullable @*/ String renavam) {
         List<ValidationMessage> errors = new ArrayList<ValidationMessage>();
-		if (renavam != null) {
+        if (renavam != null) {
 
-			renavam = formataPadraoNovo(renavam);
-			
-			if (isFormatted && !FORMATED.matcher(renavam).matches()) {
-				errors.add(messageProducer.getMessage(RenavamError.INVALID_FORMAT));
-			}
+            String padronizado = formataPadraoNovo(renavam);
 
-			String unformatedRenavam = null;
-			try {
-				unformatedRenavam = new RenavamFormatter().unformat(renavam);
-			} catch (IllegalArgumentException e) {
-				errors.add(messageProducer.getMessage(RenavamError.INVALID_DIGITS));
-				return errors;
-			}
-			
-			if (unformatedRenavam.length() != 11 || !unformatedRenavam.matches("[0-9]*")) {
-				errors.add(messageProducer.getMessage(RenavamError.INVALID_DIGITS));
-			}
+            if (isFormatted && !FORMATED.matcher(padronizado).matches()) {
+                errors.add(messageProducer.getMessage(RenavamError.INVALID_FORMAT));
+            }
 
-			String renavamSemDigito = unformatedRenavam.substring(0, unformatedRenavam.length() - 1);
-			String digito = unformatedRenavam.substring(unformatedRenavam.length() - 1);
+            String unformatedRenavam;
+            try {
+                unformatedRenavam = new RenavamFormatter().unformat(padronizado);
+            } catch (IllegalArgumentException e) {
+                errors.add(messageProducer.getMessage(RenavamError.INVALID_DIGITS));
+                return errors;
+            }
 
-			String digitoCalculado = calculaDigito(renavamSemDigito);
+            if (unformatedRenavam.length() != 11 || !unformatedRenavam.matches("[0-9]*")) {
+                errors.add(messageProducer.getMessage(RenavamError.INVALID_DIGITS));
+            }
 
-			if (!digito.equals(digitoCalculado)) {
-				errors.add(messageProducer.getMessage(RenavamError.INVALID_CHECK_DIGIT));
-			}
-		}
-		return errors;
+            String renavamSemDigito = unformatedRenavam.substring(0, unformatedRenavam.length() - 1);
+            String digito = unformatedRenavam.substring(unformatedRenavam.length() - 1);
+
+            String digitoCalculado = calculaDigito(renavamSemDigito);
+
+            if (!digito.equals(digitoCalculado)) {
+                errors.add(messageProducer.getMessage(RenavamError.INVALID_CHECK_DIGIT));
+            }
+        }
+        return errors;
     }
 
-	private String formataPadraoNovo(String renavam) {
-		if ((isFormatted && renavam.length() == 11) || (!isFormatted && renavam.length() == 9)) {
-			return "00" + renavam;
-		}
-		return renavam;
-	}
+    /*@
+      @ private normal_behavior
+      @   requires renavam != null;
+      @   assignable \nothing;
+      @   ensures \result != null;
+      @   ensures ((this.isFormatted && renavam.length() == 11) || (!this.isFormatted && renavam.length() == 9))
+      @             ==> (\result.length() == renavam.length() + 2
+      @                  && \result.charAt(0) == '0' && \result.charAt(1) == '0');
+      @   ensures !((this.isFormatted && renavam.length() == 11) || (!this.isFormatted && renavam.length() == 9))
+      @             ==> (\result == renavam);
+      @*/
+    //@ pure
+    private String formataPadraoNovo(String renavam) {
+        if ((isFormatted && renavam.length() == 11) || (!isFormatted && renavam.length() == 9)) {
+            return "00" + renavam;
+        }
+        return renavam;
+    }
 
-	private String calculaDigito(String renavamSemDigito) {
-    	return new DigitoPara(renavamSemDigito).complementarAoModulo().trocandoPorSeEncontrar("0",10,11).mod(11).calcula();
-	}
+    /*@
+      @ private behavior
+      @   requires renavamSemDigito != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    private String calculaDigito(String renavamSemDigito) {
+        return new DigitoPara(renavamSemDigito).complementarAoModulo().trocandoPorSeEncontrar("0", 10, 11).mod(11).calcula();
+    }
 
-	public boolean isEligible(String renavam) {
+    /*@
+      @ also
+      @ public behavior
+      @   requires renavam != null;
+      @   assignable \everything;
+      @   signals_only RuntimeException;
+      @*/
+    @Override
+    public boolean isEligible(/*@ nullable @*/ String renavam) {
         boolean isEligible;
         if (isFormatted) {
             isEligible = RenavamFormatter.FORMATTED.matcher(renavam).matches();
@@ -149,13 +251,20 @@ public class RenavamValidator implements Validator<String> {
         return isEligible;
     }
 
+    /*@
+      @ also
+      @ public behavior
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
     @Override
-	public String generateRandomValid() {
-		final String renavamSemDigito = new DigitoGenerator().generate(10);
-		final String renavamComDigito = renavamSemDigito + calculaDigito(renavamSemDigito);
-		if (isFormatted) {
-			return new RenavamFormatter().format(renavamComDigito);
-		}
-		return renavamComDigito;
-	}
+    public String generateRandomValid() {
+        final String renavamSemDigito = new DigitoGenerator().generate(10);
+        final String renavamComDigito = renavamSemDigito + calculaDigito(renavamSemDigito);
+        if (isFormatted) {
+            return new RenavamFormatter().format(renavamComDigito);
+        }
+        return renavamComDigito;
+    }
 }

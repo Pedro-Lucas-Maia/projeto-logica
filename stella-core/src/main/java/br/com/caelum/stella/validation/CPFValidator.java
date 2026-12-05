@@ -20,18 +20,41 @@ import br.com.caelum.stella.validation.error.CPFError;
  */
 public class CPFValidator implements Validator<String> {
 
-    public static final Pattern FORMATED = CPFFormatter.FORMATED;
-    public static final Pattern UNFORMATED = CPFFormatter.UNFORMATED;
+    public static final /*@ non_null @*/ Pattern FORMATED;
+    public static final /*@ non_null @*/ Pattern UNFORMATED;
 
-    private final boolean isFormatted;
-    private final boolean isIgnoringRepeatedDigits;
-    private final MessageProducer messageProducer;
+    /*@
+      @ ensures FORMATED != null;
+      @ ensures FORMATED == CPFFormatter.FORMATED;
+      @ ensures UNFORMATED != null;
+      @ ensures UNFORMATED == CPFFormatter.UNFORMATED;
+      @ static_initializer
+      @*/
+    static {
+        FORMATED = CPFFormatter.FORMATED;
+        UNFORMATED = CPFFormatter.UNFORMATED;
+    }
+
+    private final /*@ spec_public @*/ boolean isFormatted;
+    private final /*@ spec_public @*/ boolean isIgnoringRepeatedDigits;
+    private final /*@ spec_public @*/ MessageProducer messageProducer;
+
+    //@ public invariant this.messageProducer != null;
 
     /**
      * Construtor padrão de validador de CPF. Este considera, por padrão, que as
      * cadeias não estão formatadas e utiliza um
      * {@linkplain SimpleMessageProducer} para geração de mensagens.
      */
+    /*@
+      @ public normal_behavior
+      @   assignable \nothing;
+      @   ensures !this.isFormatted;
+      @   ensures !this.isIgnoringRepeatedDigits;
+      @   ensures this.messageProducer != null;
+      @   ensures this.messageProducer instanceof SimpleMessageProducer;
+      @*/
+    //@ pure
     public CPFValidator() {
         this(new SimpleMessageProducer(), false, false);
     }
@@ -45,6 +68,15 @@ public class CPFValidator implements Validator<String> {
      *            considera cadeia no formato de CPF:"ddd.ddd.ddd-dd" onde "d" é
      *            um dígito decimal.
      */
+    /*@
+      @ public normal_behavior
+      @   assignable \nothing;
+      @   ensures this.isFormatted == isFormatted;
+      @   ensures !this.isIgnoringRepeatedDigits;
+      @   ensures this.messageProducer != null;
+      @   ensures this.messageProducer instanceof SimpleMessageProducer;
+      @*/
+    //@ pure
     public CPFValidator(boolean isFormatted) {
         this(new SimpleMessageProducer(), isFormatted, false);
     }
@@ -59,6 +91,15 @@ public class CPFValidator implements Validator<String> {
      *            repetidos. {@linkplain SimpleMessageProducer} para geração de
      *            mensagens.
      */
+    /*@
+      @ public normal_behavior
+      @   assignable \nothing;
+      @   ensures this.isFormatted == isFormatted;
+      @   ensures this.isIgnoringRepeatedDigits == isIgnoringRepeatedDigits;
+      @   ensures this.messageProducer != null;
+      @   ensures this.messageProducer instanceof SimpleMessageProducer;
+      @*/
+    //@ pure
     public CPFValidator(boolean isFormatted, boolean isIgnoringRepeatedDigits) {
         this(new SimpleMessageProducer(), isFormatted, isIgnoringRepeatedDigits);
     }
@@ -82,6 +123,15 @@ public class CPFValidator implements Validator<String> {
      *            considera cadeia no formato de CPF: "ddd.ddd.ddd-dd" onde "d"
      *            é um dígito decimal.
      */
+    /*@
+      @ public normal_behavior
+      @   requires messageProducer != null;
+      @   assignable \nothing;
+      @   ensures this.messageProducer == messageProducer;
+      @   ensures this.isFormatted == isFormatted;
+      @   ensures !this.isIgnoringRepeatedDigits;
+      @*/
+    //@ pure
     public CPFValidator(MessageProducer messageProducer, boolean isFormatted) {
         this(messageProducer, isFormatted, false);
     }
@@ -96,6 +146,15 @@ public class CPFValidator implements Validator<String> {
      *            condição para ignorar cadeias de CPF com todos os dígitos
      *            repetidos.
      */
+    /*@
+      @ public normal_behavior
+      @   requires messageProducer != null;
+      @   assignable \nothing;
+      @   ensures this.messageProducer == messageProducer;
+      @   ensures this.isFormatted == isFormatted;
+      @   ensures this.isIgnoringRepeatedDigits == isIgnoringRepeatedDigits;
+      @*/
+    //@ pure
     public CPFValidator(MessageProducer messageProducer, boolean isFormatted, boolean isIgnoringRepeatedDigits) {
         this.messageProducer = messageProducer;
         this.isFormatted = isFormatted;
@@ -109,20 +168,44 @@ public class CPFValidator implements Validator<String> {
      * @return <code>true</code> se a cadeia é válida ou é nula;
      *         <code>false</code> caso contrario.
      */
-    private List<ValidationMessage> getInvalidValues(String cpf) {
-
-        List<ValidationMessage> errors = new ArrayList<ValidationMessage>();
-
+    /*@
+      @ private behavior
+      @   requires cpf == null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   ensures !\result.isEmpty();
+      @   signals_only RuntimeException;
+      @ also
+      @ private behavior
+      @   requires cpf != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    private List<ValidationMessage> getInvalidValues(/*@ nullable @*/ String cpf) {
         if (cpf == null) {
+            List<ValidationMessage> errors = new ArrayList<ValidationMessage>();
             errors.add(messageProducer.getMessage(CPFError.INVALID_DIGITS));
             return errors;
         }
+        return getInvalidValuesForNonNull(cpf);
+    }
+
+    /*@
+      @ private behavior
+      @   requires cpf != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    private List<ValidationMessage> getInvalidValuesForNonNull(String cpf) {
+        List<ValidationMessage> errors = new ArrayList<ValidationMessage>();
 
         if (isFormatted != FORMATED.matcher(cpf).matches()) {
             errors.add(messageProducer.getMessage(CPFError.INVALID_FORMAT));
         }
 
-        String unformatedCPF = null;
+        String unformatedCPF;
         try {
             unformatedCPF = new CPFFormatter().unformat(cpf);
         } catch (IllegalArgumentException e) {
@@ -155,6 +238,13 @@ public class CPFValidator implements Validator<String> {
      * 
      * @return String os dois dígitos calculados.
      */
+    /*@
+      @ private behavior
+      @   requires cpfSemDigito != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
     private String calculaDigitos(String cpfSemDigito) {
         DigitoPara digitoPara = new DigitoPara(cpfSemDigito);
         digitoPara.comMultiplicadoresDeAte(2, 11).complementarAoModulo().trocandoPorSeEncontrar("0", 10, 11).mod(11);
@@ -166,7 +256,24 @@ public class CPFValidator implements Validator<String> {
         return digito1 + digito2;
     }
 
+    /*@
+      @ private normal_behavior
+      @   requires cpf != null;
+      @   assignable \nothing;
+      @   ensures (cpf.length() <= 1) ==> \result;
+      @   ensures (cpf.length() >= 2 && cpf.charAt(1) != cpf.charAt(0)) ==> !\result;
+      @*/
+    //@ pure
     private boolean hasAllRepeatedDigits(String cpf) {
+        if (cpf.length() <= 1) {
+            return true;
+        }
+        /*@
+          @ loop_invariant 1 <= i && i <= cpf.length();
+          @ loop_invariant (i >= 2) ==> (cpf.charAt(1) == cpf.charAt(0));
+          @ loop_assignable i;
+          @ decreases cpf.length() - i;
+          @*/
         for (int i = 1; i < cpf.length(); i++) {
             if (cpf.charAt(i) != cpf.charAt(0)) {
                 return false;
@@ -175,8 +282,20 @@ public class CPFValidator implements Validator<String> {
         return true;
     }
 
+    /*@
+      @ also
+      @ public normal_behavior
+      @   requires value == null;
+      @   assignable \nothing;
+      @   ensures !\result;
+      @ also
+      @ public behavior
+      @   requires value != null;
+      @   assignable \everything;
+      @   signals_only RuntimeException;
+      @*/
     @Override
-    public boolean isEligible(String value) {
+    public boolean isEligible(/*@ nullable @*/ String value) {
         if (value == null) {
             return false;
         }
@@ -189,19 +308,55 @@ public class CPFValidator implements Validator<String> {
         return result;
     }
 
+    /*@
+      @ also
+      @ public exceptional_behavior
+      @   requires cpf == null;
+      @   assignable \everything;
+      @   signals (InvalidStateException e) e.getInvalidMessages() != null;
+      @   signals_only RuntimeException;
+      @ also
+      @ public behavior
+      @   requires cpf != null;
+      @   assignable \everything;
+      @   signals (InvalidStateException e) e.getInvalidMessages() != null;
+      @   signals_only RuntimeException;
+      @*/
     @Override
-    public void assertValid(String cpf) {
+    public void assertValid(/*@ nullable @*/ String cpf) {
         List<ValidationMessage> errors = getInvalidValues(cpf);
         if (!errors.isEmpty()) {
             throw new InvalidStateException(errors);
         }
     }
 
+    /*@
+      @ also
+      @ public behavior
+      @   requires cpf == null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   ensures !\result.isEmpty();
+      @   signals_only RuntimeException;
+      @ also
+      @ public behavior
+      @   requires cpf != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
     @Override
-    public List<ValidationMessage> invalidMessagesFor(String cpf) {
+    public List<ValidationMessage> invalidMessagesFor(/*@ nullable @*/ String cpf) {
         return getInvalidValues(cpf);
     }
 
+    /*@
+      @ also
+      @ public behavior
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
     @Override
     public String generateRandomValid() {
         final String cpfSemDigitos = new DigitoGenerator().generate(9);

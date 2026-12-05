@@ -13,12 +13,18 @@ public final class CNPJ {
     /**
      * Número do CNPJ. Possui apenas os caracteres numéricos.
      */
-    private final String numero;
+    private final /*@ spec_public @*/ String numero; //@ in objectState;
+    //@ maps numero.privateState \into privateState;
 
     /**
      * Número do CNPJ. No formato dd.ddd.ddd/dddd-dd .
      */
-	private String numeroFormatado;
+    private final /*@ spec_public @*/ String numeroFormatado; //@ in objectState;
+
+    //@ public invariant this.numero != null;
+    //@ public invariant this.numeroFormatado != null;
+    //@ public represents modelString = this.numeroFormatado.chars;
+    //-RAC@ public represents theHashCode = \java_math(31 + this.numero.theHashCode);
 
     /**
      * Constrói um CPF com o número especificado. Se o número contiver 
@@ -28,17 +34,26 @@ public final class CNPJ {
      * 
      * @param numero número do CPF.
      */
+    /*@
+      @ public behavior
+      @   requires numero != null;
+      @   assignable \everything;
+      @   ensures this.numero != null;
+      @   ensures this.numeroFormatado != null;
+      @   ensures (this.numeroFormatado == numero) || (this.numero == numero);
+      @   signals_only RuntimeException;
+      @*/
     public CNPJ(String numero) {
-    	CNPJFormatter formatador = new CNPJFormatter();
-    	if (formatador.isFormatted(numero)) {
-			this.numero = formatador.unformat(numero);
-			this.numeroFormatado = numero;
-		} else if (formatador.canBeFormatted(numero)) {
-			this.numero = numero;
-			this.numeroFormatado = formatador.format(numero);
-		} else {
-			this.numero = this.numeroFormatado = numero;
-		}
+        CNPJFormatter formatador = new CNPJFormatter();
+        if (formatador.isFormatted(numero)) {
+            this.numero = formatador.unformat(numero);
+            this.numeroFormatado = numero;
+        } else if (formatador.canBeFormatted(numero)) {
+            this.numero = numero;
+            this.numeroFormatado = formatador.format(numero);
+        } else {
+            this.numero = this.numeroFormatado = numero;
+        }
     }
 
     /**
@@ -46,6 +61,11 @@ public final class CNPJ {
      * 
      * @return número do CNPJ.
      */
+    /*@
+      @ public normal_behavior
+      @   ensures \result == this.numero;
+      @*/
+    //@ pure
     public String getNumero() {
         return numero;
     }
@@ -55,8 +75,13 @@ public final class CNPJ {
      * 
      * @return número do CNPJ no formato dd.ddd.ddd/dddd-dd .
      */
+    /*@
+      @ public normal_behavior
+      @   ensures \result == this.numeroFormatado;
+      @*/
+    //@ pure
     public String getNumeroFormatado() {
-    	return numeroFormatado;
+        return numeroFormatado;
     }
 
     /**
@@ -67,8 +92,13 @@ public final class CNPJ {
      * 
      * @see CNPJValidator
      */
+    /*@
+      @ public behavior
+      @   assignable \everything;
+      @   signals_only RuntimeException;
+      @*/
     public boolean isValid() {
-    	return new CNPJValidator().invalidMessagesFor(numero).isEmpty();
+        return new CNPJValidator().invalidMessagesFor(numero).isEmpty();
     }
 
     /**
@@ -77,9 +107,15 @@ public final class CNPJ {
      * 
      * @return número do CNPJ no formato dd.ddd.ddd/dddd-dd .
      */
+    /*@
+      @ also
+      @ public normal_behavior
+      @   ensures \result == this.numeroFormatado;
+      @*/
+    //@ pure
     @Override
     public String toString() {
-    	return getNumeroFormatado();
+        return getNumeroFormatado();
     }
 
     /**
@@ -87,11 +123,18 @@ public final class CNPJ {
      * 
      * @return um valor de hash code para esse objeto.
      */
+    /*@
+      @ also
+      @ public normal_behavior
+      @   assignable privateState;
+      @   ensures \result == \java_math(31 + this.numero.theHashCode);
+      @*/
+    //@ code_java_math
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result + ((numero == null) ? 0 : numero.hashCode());
+        result = prime * result + numero.hashCode();
         return result;
     }
 
@@ -104,25 +147,31 @@ public final class CNPJ {
      * @return <code>true</code> se esse objeto é igual a <code>obj</code>;
      * <code>false</code> caso contrário.
      */
+    /*@
+      @ also
+      @ public normal_behavior
+      @   ensures obj == this ==> \result;
+      @   ensures !(obj instanceof CNPJ) ==> !\result;
+      @   ensures (obj != null && \erasure(\typeof(this)) != \erasure(\typeof(obj))) ==> !\result;
+      @   ensures (obj != null && \typeof(this) == \typeof(obj))
+      @             ==> (\result <==> this.numero.equals(((CNPJ) obj).numero));
+      @*/
+    //@ pure
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(/*@ nullable @*/ Object obj) {
         if (this == obj) {
-			return true;
-		}
+            return true;
+        }
         if (obj == null) {
-			return false;
-		}
+            return false;
+        }
         if (getClass() != obj.getClass()) {
-			return false;
-		}
+            return false;
+        }
         final CNPJ other = (CNPJ) obj;
-        if (numero == null) {
-            if (other.numero != null) {
-				return false;
-			}
-        } else if (!numero.equals(other.numero)) {
-			return false;
-		}
+        if (!numero.equals(other.numero)) {
+            return false;
+        }
         return true;
     }
 
