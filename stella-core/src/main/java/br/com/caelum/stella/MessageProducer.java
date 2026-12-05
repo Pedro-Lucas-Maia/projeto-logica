@@ -23,7 +23,7 @@ public interface MessageProducer {
     /*@
       @ public behavior
       @   requires invalidValue != null;
-      @   assignable this.objectState;
+      @   assignable \everything;
       @   ensures \result != null;
       @   signals_only RuntimeException;
       @*/

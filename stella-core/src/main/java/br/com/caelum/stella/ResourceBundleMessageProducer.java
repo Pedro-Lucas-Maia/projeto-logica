@@ -36,18 +36,37 @@ import br.com.caelum.stella.validation.InvalidValue;
  */
 public class ResourceBundleMessageProducer implements MessageProducer {
 
-    private final ResourceBundle bundle;
+    private final /*@ spec_public @*/ ResourceBundle bundle;
+
+    //@ public invariant this.bundle != null;
 
     /**
      * @param bundle ResourceBlunde que contém o mapa que associa erros 
      * 				as mensagens.
      */
+    /*@
+      @ public normal_behavior
+      @   requires bundle != null;
+      @   assignable \nothing;
+      @   ensures this.bundle == bundle;
+      @*/
+    //@ pure
     public ResourceBundleMessageProducer(final ResourceBundle bundle) {
         this.bundle = bundle;
     }
     
+    /*@
+      @ also
+      @ public behavior
+      @   requires error != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   ensures \result.getMessage() != null;
+      @   ensures \result instanceof SimpleValidationMessage;
+      @   signals_only RuntimeException;
+      @*/
     public ValidationMessage getMessage(InvalidValue error) {
-        Locale locale = bundle.getLocale();
+        /*@ nullable @*/ Locale locale = bundle.getLocale();
         if (locale == null) {
             locale = Locale.getDefault();
         }
@@ -58,7 +77,10 @@ public class ResourceBundleMessageProducer implements MessageProducer {
         } catch (MissingResourceException ex) {
             message = key.replaceFirst("[.]", " : ").replaceAll("_", " ");
         }
-        return new SimpleValidationMessage(message);
+        SimpleValidationMessage result = new SimpleValidationMessage(message);
+        // Restaura a invariante estática de Locale após o assignable \everything de ResourceBundle
+        //@ assert Locale.getDefault() != null;
+        return result;
     }
 
     /**
@@ -81,6 +103,15 @@ public class ResourceBundleMessageProducer implements MessageProducer {
      * @return chave que representa o erro a ser usada para recuperar sua
      *         mensagem associada
      */
+    /*@
+      @ public behavior
+      @   requires locale != null;
+      @   requires errorClass != null;
+      @   requires error != null;
+      @   assignable \nothing;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
     public String messageKeyFor(Locale locale, Class<? extends InvalidValue> errorClass, InvalidValue error) {
         String simpleName = errorClass.getSimpleName();
         String errorName = error.name();
