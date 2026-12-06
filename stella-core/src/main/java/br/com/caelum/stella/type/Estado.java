@@ -38,174 +38,69 @@ import br.com.caelum.stella.validation.ie.IETocantinsValidator;
  */
 public enum Estado {
 
-    AC(12, "24") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEAcreValidator(messageProducer, isFormatted);
-        }
-        
-    },
-    AL(27, "17") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEAlagoasValidator(messageProducer, isFormatted);
-        }
+    AC(12, "24"),
+    AL(27, "17"),
+    AP(16, "25"),
+    AM(13, "22"),
+    BA(29, "05"),
+    CE(23, "07"),
+    DF(53, "20"),
+    ES(32, "14"),
+    GO(52, "10"),
+    MA(21, "11"),
+    MT(51, "18"),
+    MS(50, "19"),
+    MG(31, "02"),
+    PA(15, "13"),
+    PB(25, "12"),
+    PR(41, "06"),
+    PE(26, "08"),
+    PI(22, "15"),
+    RJ(33, "03"),
+    RN(24, "16"),
+    RS(43, "04"),
+    RO(11, "23"),
+    RR(14, "26"),
+    SC(42, "09"),
+    SP(35, "01"),
+    SE(28, "21"),
+    TO(17, "27");
 
-    },
-    AP(16, "25") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEAmapaValidator(messageProducer, isFormatted);
-        }
+    //@ public static invariant AC != null;
+    //@ public static invariant AL != null;
+    //@ public static invariant AP != null;
+    //@ public static invariant AM != null;
+    //@ public static invariant BA != null;
+    //@ public static invariant CE != null;
+    //@ public static invariant DF != null;
+    //@ public static invariant ES != null;
+    //@ public static invariant GO != null;
+    //@ public static invariant MA != null;
+    //@ public static invariant MT != null;
+    //@ public static invariant MS != null;
+    //@ public static invariant MG != null;
+    //@ public static invariant PA != null;
+    //@ public static invariant PB != null;
+    //@ public static invariant PR != null;
+    //@ public static invariant PE != null;
+    //@ public static invariant PI != null;
+    //@ public static invariant RJ != null;
+    //@ public static invariant RN != null;
+    //@ public static invariant RS != null;
+    //@ public static invariant RO != null;
+    //@ public static invariant RR != null;
+    //@ public static invariant SC != null;
+    //@ public static invariant SP != null;
+    //@ public static invariant SE != null;
+    //@ public static invariant TO != null;
 
-    },
-    AM(13, "22") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEAmazonasValidator(messageProducer, isFormatted);
-        }
+    private final /*@ spec_public @*/ int codigoIBGE;
 
-    },
-    BA(29, "05") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEBahiaValidator(messageProducer, isFormatted);
-        }
+    private final /*@ spec_public @*/ String codigoEleitoral;
 
-    },
-    CE(23, "07") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IECearaValidator(messageProducer, isFormatted);
-        }
+    //@ public invariant this.codigoEleitoral != null;
 
-    },
-    DF(53, "20") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEDistritoFederalValidator(messageProducer, isFormatted);
-        }
-
-    },
-    ES(32, "14") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEEspiritoSantoValidator(messageProducer, isFormatted);
-        }
-
-    },
-    GO(52, "10") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEGoiasValidator(messageProducer, isFormatted);
-        }
-
-    },
-    MA(21, "11") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEMaranhaoValidator(messageProducer, isFormatted);
-        }
-
-    },
-    MT(51, "18") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEMatoGrossoValidator(messageProducer, isFormatted);
-        }
-
-    },
-    MS(50, "19") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEMatoGrossoDoSulValidator(messageProducer, isFormatted);
-        }
-
-    },
-    MG(31, "02") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEMinasGeraisValidator(messageProducer, isFormatted);
-        }
-
-    },
-    PA(15, "13") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEParaValidator(messageProducer, isFormatted);
-        }
-
-    },
-    PB(25, "12") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEParaibaValidator(messageProducer, isFormatted);
-        }
-
-    },
-    PR(41, "06") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEParanaValidator(messageProducer, isFormatted);
-        }
-
-    },
-    PE(26, "08") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEPernambucoValidator(messageProducer, isFormatted);
-        }
-
-    },
-    PI(22, "15") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IEPiauiValidator(messageProducer, isFormatted);
-        }
-
-    },
-    RJ(33, "03") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IERioDeJaneiroValidator(messageProducer, isFormatted);
-        }
-
-    },
-    RN(24, "16") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IERioGrandeDoNorteValidator(messageProducer, isFormatted);
-        }
-
-    },
-    RS(43, "04") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IERioGrandeDoSulValidator(messageProducer, isFormatted);
-        }
-
-    },
-    RO(11, "23") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IERondoniaValidator(messageProducer, isFormatted);
-        }
-
-    },
-    RR(14, "26") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IERoraimaValidator(messageProducer, isFormatted);
-        }
-
-    },
-    SC(42, "09") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IESantaCatarinaValidator(messageProducer, isFormatted);
-        }
-
-    },
-    SP(35, "01") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IESaoPauloValidator(messageProducer, isFormatted);
-        }
-
-    },
-    SE(28, "21") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IESergipeValidator(messageProducer, isFormatted);
-        }
-
-    },
-    TO(17, "27") {
-        public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
-            return new IETocantinsValidator(messageProducer, isFormatted);
-        }
-
-    };
-
-    private final int codigoIBGE;
-    
-    private final String codigoEleitoral;
-
-	/**
+    /**
      * Retorna um validador de Inscrição Estadual.
      * 
      * @param messageProducer
@@ -215,58 +110,183 @@ public enum Estado {
      *            formatadas.
      * @return Validador de Inscrição Estudual correspondente.
      */
-    public abstract Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted);
-    
+    /*@
+      @ public behavior
+      @   requires messageProducer != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    public Validator<String> getIEValidator(MessageProducer messageProducer, boolean isFormatted) {
+        switch (this) {
+        case AC:
+            return new IEAcreValidator(messageProducer, isFormatted);
+        case AL:
+            return new IEAlagoasValidator(messageProducer, isFormatted);
+        case AP:
+            return new IEAmapaValidator(messageProducer, isFormatted);
+        case AM:
+            return new IEAmazonasValidator(messageProducer, isFormatted);
+        case BA:
+            return new IEBahiaValidator(messageProducer, isFormatted);
+        case CE:
+            return new IECearaValidator(messageProducer, isFormatted);
+        case DF:
+            return new IEDistritoFederalValidator(messageProducer, isFormatted);
+        case ES:
+            return new IEEspiritoSantoValidator(messageProducer, isFormatted);
+        case GO:
+            return new IEGoiasValidator(messageProducer, isFormatted);
+        case MA:
+            return new IEMaranhaoValidator(messageProducer, isFormatted);
+        case MT:
+            return new IEMatoGrossoValidator(messageProducer, isFormatted);
+        case MS:
+            return new IEMatoGrossoDoSulValidator(messageProducer, isFormatted);
+        case MG:
+            return new IEMinasGeraisValidator(messageProducer, isFormatted);
+        case PA:
+            return new IEParaValidator(messageProducer, isFormatted);
+        case PB:
+            return new IEParaibaValidator(messageProducer, isFormatted);
+        case PR:
+            return new IEParanaValidator(messageProducer, isFormatted);
+        case PE:
+            return new IEPernambucoValidator(messageProducer, isFormatted);
+        case PI:
+            return new IEPiauiValidator(messageProducer, isFormatted);
+        case RJ:
+            return new IERioDeJaneiroValidator(messageProducer, isFormatted);
+        case RN:
+            return new IERioGrandeDoNorteValidator(messageProducer, isFormatted);
+        case RS:
+            return new IERioGrandeDoSulValidator(messageProducer, isFormatted);
+        case RO:
+            return new IERondoniaValidator(messageProducer, isFormatted);
+        case RR:
+            return new IERoraimaValidator(messageProducer, isFormatted);
+        case SC:
+            return new IESantaCatarinaValidator(messageProducer, isFormatted);
+        case SP:
+            return new IESaoPauloValidator(messageProducer, isFormatted);
+        case SE:
+            return new IESergipeValidator(messageProducer, isFormatted);
+        case TO:
+            return new IETocantinsValidator(messageProducer, isFormatted);
+        default:
+            throw new IllegalStateException("Estado desconhecido");
+        }
+    }
+
+    /*@
+      @ private normal_behavior
+      @   requires codigoEleitoral != null;
+      @   assignable \nothing;
+      @   ensures this.codigoIBGE == codigoIBGE;
+      @   ensures this.codigoEleitoral == codigoEleitoral;
+      @*/
+    //@ pure
     private Estado(int codigoIBGE, String codigoEleitoral) {
-    	this.codigoIBGE = codigoIBGE;
-    	this.codigoEleitoral = codigoEleitoral;
-	}
-    
+        this.codigoIBGE = codigoIBGE;
+        this.codigoEleitoral = codigoEleitoral;
+    }
+
+    /*@
+      @ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == this.codigoIBGE;
+      @*/
+    //@ spec_pure
     public int getCodigoIBGE() {
-		return codigoIBGE;
-	}
-    
+        return codigoIBGE;
+    }
+
+    /*@
+      @ public normal_behavior
+      @   assignable \nothing;
+      @   ensures \result == this.codigoEleitoral;
+      @   ensures \result != null;
+      @*/
+    //@ spec_pure
     public String getCodigoEleitoral() {
-		return codigoEleitoral;
-	}
+        return codigoEleitoral;
+    }
 
-	/**
-	 * A região do território brasileiro em que esse estado está localizado.
-	 *
-	 * @return Retorna a região em que esse estado está localizado.
-	 */
-	public Regiao regiao() {
-		Regiao[] regioes = Regiao.values();
+    /**
+     * A região do território brasileiro em que esse estado está localizado.
+     *
+     * @return Retorna a região em que esse estado está localizado.
+     */
+    /*@
+      @ public behavior
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   signals_only RuntimeException;
+      @*/
+    public Regiao regiao() {
+        Regiao[] regioes = Regiao.values();
+        /*@
+          @ loop_invariant 0 <= i && i <= regioes.length;
+          @ loop_assignable i;
+          @ decreases regioes.length - i;
+          @*/
+        for (int i = 0; i < regioes.length; i++) {
+            /*@ nullable @*/ Regiao regiao = regioes[i];
+            if (regiao != null && regiao.compostaPor(this)) {
+                return regiao;
+            }
+        }
 
-		for (Regiao regiao : regioes) {
-			if(regiao.compostaPor(this)) {
-				return regiao;
-			}
-		}
+        throw new IllegalStateException("Não foi possível determinar a região do estado");
+    }
 
-		throw new IllegalStateException("Não foi possível determinar a região do estado " + this);
-	}
+    /**
+     * Verifica se esse estado está localizado na região informada.
+     *
+     * @param regiao Uma das regiões do território brasileiro.
+     * @return Retorna {@code true} se esse estado pertencer à região informada ou {@code false} caso contrário.
+     */
+    /*@
+      @ public behavior
+      @   assignable \everything;
+      @   ensures (regiao == null) ==> !\result;
+      @   signals_only RuntimeException;
+      @*/
+    public boolean localizadoEm(/*@ nullable @*/ Regiao regiao) {
+        return regiao() == regiao;
+    }
 
-	/**
-	 * Verifica se esse estado está localizado na região informada.
-	 *
-	 * @param regiao Uma das regiões do território brasileiro.
-	 * @return Retorna {@code true} se esse estado pertencer à região informada ou {@code false} caso contrário.
-	 */
-	public boolean localizadoEm(Regiao regiao) {
-		return regiao() == regiao;
-	}
-	
-	public static Estado deCodigoEleitoral(String codigo) {
-		
-		Estado[] estados = Estado.values();
-		
-		for (Estado estado : estados) {
-			if (estado.getCodigoEleitoral().equals(codigo)) {
-				return estado;
-			}
-		}
-		
-		throw new IllegalStateException("Não foi possível determinar o estado a partir do código eleitoral " + codigo);
-	}
+    /*@
+      @ public exceptional_behavior
+      @   requires codigo == null;
+      @   assignable \nothing;
+      @   signals_only IllegalStateException;
+      @ also
+      @ public behavior
+      @   requires codigo != null;
+      @   assignable \everything;
+      @   ensures \result != null;
+      @   ensures \result.codigoEleitoral.equals(codigo);
+      @   signals_only RuntimeException;
+      @*/
+    public static Estado deCodigoEleitoral(/*@ nullable @*/ String codigo) {
+        if (codigo == null) {
+            throw new IllegalStateException("Não foi possível determinar o estado a partir do código eleitoral null");
+        }
+
+        Estado[] estados = Estado.values();
+        /*@
+          @ loop_invariant 0 <= i && i <= estados.length;
+          @ loop_assignable i;
+          @ decreases estados.length - i;
+          @*/
+        for (int i = 0; i < estados.length; i++) {
+            /*@ nullable @*/ Estado estado = estados[i];
+            if (estado != null && estado.getCodigoEleitoral().equals(codigo)) {
+                return estado;
+            }
+        }
+
+        throw new IllegalStateException("Não foi possível determinar o estado a partir do código eleitoral");
+    }
 }

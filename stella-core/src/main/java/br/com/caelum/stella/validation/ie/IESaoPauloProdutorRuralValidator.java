@@ -1,46 +1,89 @@
 package br.com.caelum.stella.validation.ie;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
 import br.com.caelum.stella.DigitoGenerator;
 import br.com.caelum.stella.DigitoPara;
 import br.com.caelum.stella.MessageProducer;
-import br.com.caelum.stella.ValidationMessage;
-import br.com.caelum.stella.validation.BaseValidator;
+import br.com.caelum.stella.SimpleMessageProducer;
 import br.com.caelum.stella.validation.InvalidValue;
 import br.com.caelum.stella.validation.error.IEError;
 
 class IESaoPauloProdutorRuralValidator extends AbstractIEValidator {
 
-	private final boolean isFormatted;
+	public static final /*@ non_null @*/ Pattern FORMATED;
 
-	public static final Pattern FORMATED = Pattern.compile("P-\\d{8}\\.\\d{1}/\\d{3}");
+	public static final /*@ non_null @*/ Pattern UNFORMATED;
 
-	public static final Pattern UNFORMATED = Pattern.compile("P\\d{12}");
+	/*@
+	  @ ensures FORMATED != null;
+	  @ ensures UNFORMATED != null;
+	  @ static_initializer
+	  @*/
+	static {
+		FORMATED = Pattern.compile("P-\\d{8}\\.\\d{1}/\\d{3}");
+		UNFORMATED = Pattern.compile("P\\d{12}");
+	}
 
+	/**
+	 * Este considera, por padrão, que as cadeias estão formatadas e utiliza um
+	 * {@linkplain SimpleMessageProducer} para geração de mensagens.
+	 */
+	/*@
+	  @ public normal_behavior
+	  @   assignable \nothing;
+	  @   ensures this.isFormatted;
+	  @   ensures this.baseValidator != null;
+	  @*/
+	//@ pure
+	public IESaoPauloProdutorRuralValidator() {
+		super(true);
+	}
+
+	/**
+	 * O validador utiliza um {@linkplain SimpleMessageProducer} para geração de
+	 * mensagens.
+	 * 
+	 * @param isFormatted
+	 *            considerar cadeia formatada quando <code>true</code>
+	 */
+	/*@
+	  @ public normal_behavior
+	  @   assignable \nothing;
+	  @   ensures this.isFormatted == isFormatted;
+	  @   ensures this.baseValidator != null;
+	  @*/
+	//@ pure
+	public IESaoPauloProdutorRuralValidator(boolean isFormatted) {
+		super(isFormatted);
+	}
+
+	/*@
+	  @ public normal_behavior
+	  @   requires messageProducer != null;
+	  @   assignable \nothing;
+	  @   ensures this.isFormatted == isFormatted;
+	  @   ensures this.baseValidator != null;
+	  @   ensures this.baseValidator.messageProducer == messageProducer;
+	  @*/
+	//@ pure
 	public IESaoPauloProdutorRuralValidator(MessageProducer messageProducer, boolean isFormatted) {
-		this.baseValidator = new BaseValidator(messageProducer);
-		this.isFormatted = isFormatted;
+		super(messageProducer, isFormatted);
 	}
 
-	private List<InvalidValue> getInvalidValues(String ie) {
-		List<InvalidValue> errors = new ArrayList<InvalidValue>();
-		errors.clear();
-		if (ie != null) {
-			String unformatedIE = checkForCorrectFormat(ie, errors);
-			if (errors.isEmpty()) {
-				if (!hasValidCheckDigits(unformatedIE)) {
-					errors.add(IEError.INVALID_CHECK_DIGITS);
-				}
-			}
-		}
-		return errors;
-	}
-
+	/*@
+	  @ also
+	  @ protected behavior
+	  @   requires ie != null;
+	  @   requires errors != null;
+	  @   assignable \everything;
+	  @   ensures \result != null;
+	  @   signals_only RuntimeException;
+	  @*/
+	@Override
 	protected String checkForCorrectFormat(String ie, List<InvalidValue> errors) {
-		String unformatedIE = null;
+		String unformatedIE;
 		if (isFormatted) {
 			if (!(FORMATED.matcher(ie).matches())) {
 				errors.add(IEError.INVALID_FORMAT);
@@ -55,6 +98,14 @@ class IESaoPauloProdutorRuralValidator extends AbstractIEValidator {
 		return unformatedIE;
 	}
 
+	/*@
+	  @ also
+	  @ protected behavior
+	  @   requires unformattedIE != null;
+	  @   assignable \everything;
+	  @   signals_only RuntimeException;
+	  @*/
+	@Override
 	protected boolean hasValidCheckDigits(String unformattedIE) {
 		String iESemDigito = unformattedIE.substring(0, unformattedIE.length() - 4);
 		String digito = unformattedIE.substring(unformattedIE.length() - 4, unformattedIE.length() - 3);
@@ -64,31 +115,25 @@ class IESaoPauloProdutorRuralValidator extends AbstractIEValidator {
 		return digito.equals(digitoCalculado);
 	}
 
+	/*@
+	  @ private behavior
+	  @   requires iESemDigito != null;
+	  @   assignable \everything;
+	  @   ensures \result != null;
+	  @   signals_only RuntimeException;
+	  @*/
 	private String calculaDigito(String iESemDigito) {
 		return new DigitoPara(iESemDigito).comMultiplicadores(10, 8, 7, 6, 5, 4, 3, 1).trocandoPorSeEncontrar("0", 10)
 				.trocandoPorSeEncontrar("1", 11).calcula();
 	}
 
-	public boolean isEligible(String value) {
-		boolean result;
-		if (isFormatted) {
-			result = FORMATED.matcher(value).matches();
-		} else {
-			result = UNFORMATED.matcher(value).matches();
-		}
-		return result;
-	}
-
-	private final BaseValidator baseValidator;
-
-	public void assertValid(String cpf) {
-		baseValidator.assertValid(getInvalidValues(cpf));
-	}
-
-	public List<ValidationMessage> invalidMessagesFor(String cpf) {
-		return baseValidator.generateValidationMessages(getInvalidValues(cpf));
-	}
-
+	/*@
+	  @ also
+	  @ public behavior
+	  @   assignable \everything;
+	  @   ensures \result != null;
+	  @   signals_only RuntimeException;
+	  @*/
 	@Override
 	public String generateRandomValid() {
 		final DigitoGenerator digitoGenerator = new DigitoGenerator();
@@ -101,11 +146,25 @@ class IESaoPauloProdutorRuralValidator extends AbstractIEValidator {
 		return ieComDigito;
 	}
 
+	/*@
+	  @ also
+	  @ protected normal_behavior
+	  @   assignable \nothing;
+	  @   ensures \result == UNFORMATED;
+	  @*/
+	//@ spec_pure
 	@Override
 	protected Pattern getUnformattedPattern() {
 		return UNFORMATED;
 	}
 
+	/*@
+	  @ also
+	  @ protected normal_behavior
+	  @   assignable \nothing;
+	  @   ensures \result == FORMATED;
+	  @*/
+	//@ spec_pure
 	@Override
 	protected Pattern getFormattedPattern() {
 		return FORMATED;
