@@ -260,22 +260,23 @@ public class CPFValidator implements Validator<String> {
       @ private normal_behavior
       @   requires cpf != null;
       @   assignable \nothing;
-      @   ensures (cpf.length() <= 1) ==> \result;
-      @   ensures (cpf.length() >= 2 && cpf.charAt(1) != cpf.charAt(0)) ==> !\result;
+      @   ensures (cpf.chars.length <= 1) ==> \result;
+      @   ensures \result <==> (\forall int k; 1 <= k && k < cpf.chars.length; cpf.chars[k] == cpf.chars[0]);
       @*/
-    //@ pure
+    //@ spec_pure
     private boolean hasAllRepeatedDigits(String cpf) {
         if (cpf.length() <= 1) {
             return true;
         }
+        final char first = cpf.charAt(0);
         /*@
-          @ loop_invariant 1 <= i && i <= cpf.length();
-          @ loop_invariant (i >= 2) ==> (cpf.charAt(1) == cpf.charAt(0));
+          @ loop_invariant 1 <= i && i <= cpf.chars.length;
+          @ loop_invariant (\forall int k; 1 <= k && k < i; cpf.chars[k] == first);
           @ loop_assignable i;
-          @ decreases cpf.length() - i;
+          @ decreases cpf.chars.length - i;
           @*/
         for (int i = 1; i < cpf.length(); i++) {
-            if (cpf.charAt(i) != cpf.charAt(0)) {
+            if (cpf.charAt(i) != first) {
                 return false;
             }
         }

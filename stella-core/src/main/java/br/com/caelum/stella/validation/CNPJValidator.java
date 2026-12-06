@@ -306,22 +306,23 @@ public class CNPJValidator implements Validator<String> {
       @ private normal_behavior
       @   requires cnpj != null;
       @   assignable \nothing;
-      @   ensures (cnpj.length() <= 1) ==> \result;
-      @   ensures (cnpj.length() >= 2 && cnpj.charAt(1) != cnpj.charAt(0)) ==> !\result;
+      @   ensures (cnpj.chars.length <= 1) ==> \result;
+      @   ensures \result <==> (\forall int k; 1 <= k && k < cnpj.chars.length; cnpj.chars[k] == cnpj.chars[0]);
       @*/
-    //@ pure
+    //@ spec_pure
     private boolean hasAllRepeatedDigits(String cnpj) {
         if (cnpj.length() <= 1) {
             return true;
         }
+        final char first = cnpj.charAt(0);
         /*@
-          @ loop_invariant 1 <= i && i <= cnpj.length();
-          @ loop_invariant (i >= 2) ==> (cnpj.charAt(1) == cnpj.charAt(0));
+          @ loop_invariant 1 <= i && i <= cnpj.chars.length;
+          @ loop_invariant (\forall int k; 1 <= k && k < i; cnpj.chars[k] == first);
           @ loop_assignable i;
-          @ decreases cnpj.length() - i;
+          @ decreases cnpj.chars.length - i;
           @*/
         for (int i = 1; i < cnpj.length(); i++) {
-            if (cnpj.charAt(i) != cnpj.charAt(0)) {
+            if (cnpj.charAt(i) != first) {
                 return false;
             }
         }

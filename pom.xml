@@ -29,22 +29,6 @@
   
   <modules>
     <module>stella-core</module>
-    <module>stella-bean-validation</module>
-    <module>stella-hibernate-user-types</module>
-    <module>stella-faces</module>
-    <module>stella-boleto</module>
-    <module>stella-frete</module>
-<!--    <module>stella-feriado</module> -->
-<!--     <module>stella-distribution</module> -->
-    <module>examples/faces-example-1x</module>
-    <module>examples/faces-example-2x</module>
-    <module>examples/hibernate-persistence-example</module>
-    <module>examples/vraptor-validator-example</module>
-    <!--
-    <module>examples/boleto-example</module>
-    <module>examples/core-example</module>
-    <module>examples/hibernate-seam-example</module>
-    -->
   </modules>
 
   <dependencyManagement>
